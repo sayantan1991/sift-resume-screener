@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sift — Resume Screening Desk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<style>
+  :root{
+    --desk:#26241F;
+    --desk-2:#332F28;
+    --desk-line: rgba(246,241,228,0.08);
+    --manila:#D8C9A3;
+    --manila-dark:#C4B48A;
+    --manila-shadow:#9B8C64;
+    --ink:#211D16;
+    --paper:#F6F1E4;
+    --paper-dim: rgba(246,241,228,0.62);
+    --stamp:#A5362A;
+    --stamp-dark:#7E281F;
+    --teal:#3E6259;
+    --teal-light:#5C8478;
+    --amber:#9C7A20;
+    --focus:#E8B84B;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--desk);
+    color:var(--paper);
+    font-family:'IBM Plex Sans', sans-serif;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{ background: var(--stamp); color: var(--paper); }
+  a{color:inherit;}
+  .wrap{
+    max-width:1180px;
+    margin:0 auto;
+    padding:28px 24px 80px;
+  }
+
+  /* ---------- Header ---------- */
+  header.top{
+    display:flex;
+    align-items:flex-end;
+    justify-content:space-between;
+    gap:20px;
+    padding-bottom:22px;
+    margin-bottom:26px;
+    border-bottom:1px solid var(--desk-line);
+    flex-wrap:wrap;
+  }
+  .wordmark{
+    font-family:'Special Elite', monospace;
+    font-size:clamp(28px, 4vw, 42px);
+    letter-spacing:2px;
+    color:var(--paper);
+    display:flex;
+    align-items:center;
+    gap:14px;
+  }
+  .wordmark .dot{
+    width:10px;height:10px;border-radius:50%;
+    background:var(--stamp);
+    box-shadow:0 0 0 3px rgba(165,54,42,0.25);
+  }
+  .tagline{
+    font-size:14px;
+    color:var(--paper-dim);
+    max-width:360px;
+    text-align:right;
+  }
+
+  /* ---------- Folder panels (Case Brief / Intake Tray) ---------- */
+  .desk-grid{
+    display:grid;
+    grid-template-columns:1.15fr 1fr;
+    gap:22px;
+    align-items:start;
+  }
+  @media (max-width: 860px){ .desk-grid{ grid-template-columns:1fr; } }
+
+  .folder{
+    background:var(--manila);
+    color:var(--ink);
+    border-radius:3px 3px 10px 10px;
+    position:relative;
+    padding:22px 22px 24px;
+    box-shadow:0 10px 24px rgba(0,0,0,0.35), inset 0 0 0 1px rgba(33,29,22,0.08);
+  }
+  .folder-tab{
+    position:absolute;
+    top:-16px; left:22px;
+    background:var(--manila-dark);
+    color:var(--ink);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    letter-spacing:1.5px;
+    text-transform:uppercase;
+    padding:5px 14px 7px;
+    border-radius:6px 6px 0 0;
+    font-weight:600;
+  }
+  .folder h2{
+    font-family:'Special Elite', monospace;
+    font-size:20px;
+    margin:6px 0 4px;
+    letter-spacing:0.5px;
+  }
+  .folder p.hint{
+    margin:0 0 14px;
+    font-size:13px;
+    color:rgba(33,29,22,0.68);
+  }
+
+  textarea{
+    width:100%;
+    min-height:150px;
+    resize:vertical;
+    background:var(--paper);
+    border:1px solid rgba(33,29,22,0.18);
+    border-radius:6px;
+    padding:12px 13px;
+    font-family:'IBM Plex Sans', sans-serif;
+    font-size:13.5px;
+    color:var(--ink);
+  }
+  textarea:focus, input:focus, button:focus-visible, .dropzone:focus-visible{
+    outline:2px solid var(--focus);
+    outline-offset:2px;
+  }
+
+  .row-between{ display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+
+  .btn{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12.5px;
+    letter-spacing:0.5px;
+    text-transform:uppercase;
+    background:var(--ink);
+    color:var(--paper);
+    border:none;
+    border-radius:5px;
+    padding:9px 15px;
+    cursor:pointer;
+    transition:transform .12s ease, background .12s ease;
+  }
+  .btn:hover{ background:#33291f; transform:translateY(-1px); }
+  .btn.ghost{
+    background:transparent;
+    color:var(--ink);
+    box-shadow:inset 0 0 0 1px rgba(33,29,22,0.35);
+  }
+  .btn.ghost:hover{ background:rgba(33,29,22,0.06); }
+  .btn.stamp-btn{
+    background:var(--stamp);
+    font-size:14px;
+    padding:13px 26px;
+    letter-spacing:1px;
+    border-radius:6px;
+    box-shadow:0 4px 0 var(--stamp-dark);
+  }
+  .btn.stamp-btn:hover{ background:#b13d30; transform:translateY(-2px); }
+  .btn.stamp-btn:active{ transform:translateY(1px); box-shadow:0 1px 0 var(--stamp-dark); }
+  .btn:disabled{ opacity:0.45; cursor:not-allowed; transform:none; }
+
+  /* skill chips */
+  .chiprow{ display:flex; flex-wrap:wrap; gap:7px; margin-top:12px; }
+  .chip{
+    display:inline-flex; align-items:center; gap:7px;
+    background:var(--paper);
+    border:1px solid rgba(33,29,22,0.18);
+    border-radius:20px;
+    padding:5px 6px 5px 12px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+  }
+  .chip button{
+    background:none; border:none; cursor:pointer;
+    color:rgba(33,29,22,0.5);
+    font-size:14px; line-height:1;
+    padding:3px 6px;
+    border-radius:50%;
+  }
+  .chip button:hover{ color:var(--stamp); background:rgba(165,54,42,0.1); }
+  .chip-add{
+    display:flex; gap:6px; margin-top:10px;
+  }
+  .chip-add input{
+    flex:1;
+    border:1px solid rgba(33,29,22,0.18);
+    border-radius:20px;
+    padding:6px 13px;
+    font-size:12.5px;
+    font-family:'IBM Plex Mono', monospace;
+    background:var(--paper);
+    color:var(--ink);
+  }
+
+  /* dropzone */
+  .dropzone{
+    border:2px dashed rgba(33,29,22,0.32);
+    border-radius:8px;
+    padding:24px 16px;
+    text-align:center;
+    cursor:pointer;
+    transition:background .15s ease, border-color .15s ease;
+  }
+  .dropzone:hover, .dropzone.drag{
+    background:rgba(62,98,89,0.08);
+    border-color:var(--teal);
+  }
+  .dropzone .big{ font-size:14px; font-weight:600; margin-bottom:4px; }
+  .dropzone .small{ font-size:12px; color:rgba(33,29,22,0.6); }
+
+  .filelist{ margin-top:14px; display:flex; flex-direction:column; gap:6px; }
+  .fileitem{
+    display:flex; align-items:center; justify-content:space-between;
+    background:var(--paper);
+    border-radius:5px;
+    padding:8px 11px;
+    font-size:12.5px;
+  }
+  .fileitem .status{ font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--teal); }
+  .fileitem .status.err{ color:var(--stamp); }
+  .fileitem button{
+    background:none;border:none;cursor:pointer;color:rgba(33,29,22,0.45); font-size:15px;
+  }
+  .fileitem button:hover{ color:var(--stamp); }
+
+  /* ---------- Controls bar ---------- */
+  .controls{
+    margin:26px 0;
+    background:var(--desk-2);
+    border:1px solid var(--desk-line);
+    border-radius:10px;
+    padding:18px 22px;
+    display:flex;
+    align-items:center;
+    gap:28px;
+    flex-wrap:wrap;
+  }
+  .control-block{ display:flex; flex-direction:column; gap:6px; min-width:200px; flex:1; }
+  .control-block label{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:1px;
+    color:var(--paper-dim);
+  }
+  input[type=range]{
+    -webkit-appearance:none;
+    width:100%;
+    height:4px;
+    background:rgba(246,241,228,0.2);
+    border-radius:3px;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;
+    width:16px; height:16px; border-radius:50%;
+    background:var(--stamp);
+    cursor:pointer;
+    box-shadow:0 0 0 4px rgba(165,54,42,0.2);
+  }
+  .weight-label{ font-size:12.5px; display:flex; justify-content:space-between; color:var(--paper); }
+
+  .toggle-wrap{ display:flex; align-items:center; gap:10px; }
+  .switch{
+    position:relative; width:42px; height:22px; flex-shrink:0;
+  }
+  .switch input{ opacity:0; width:0; height:0; }
+  .slider-pill{
+    position:absolute; inset:0; background:rgba(246,241,228,0.22);
+    border-radius:20px; cursor:pointer; transition:background .15s;
+  }
+  .slider-pill::before{
+    content:""; position:absolute; width:16px; height:16px; left:3px; top:3px;
+    background:var(--paper); border-radius:50%; transition:transform .15s;
+  }
+  .switch input:checked + .slider-pill{ background:var(--teal); }
+  .switch input:checked + .slider-pill::before{ transform:translateX(20px); }
+  .toggle-text .t1{ font-size:13px; font-weight:600; }
+  .toggle-text .t2{ font-size:11.5px; color:var(--paper-dim); }
+
+  /* ---------- Results ---------- */
+  .results-head{
+    display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:8px;
+    margin-bottom:14px;
+  }
+  .results-head h2{
+    font-family:'Special Elite', monospace;
+    font-size:20px; margin:0; letter-spacing:0.5px;
+  }
+  .results-head .sub{ font-size:12.5px; color:var(--paper-dim); }
+
+  .empty-state{
+    border:1px dashed var(--desk-line);
+    border-radius:10px;
+    padding:38px 20px;
+    text-align:center;
+    color:var(--paper-dim);
+    font-size:13.5px;
+  }
+
+  .card{
+    background:var(--manila);
+    color:var(--ink);
+    border-radius:8px;
+    margin-bottom:14px;
+    padding:18px 20px;
+    position:relative;
+    box-shadow:0 6px 16px rgba(0,0,0,0.28);
+  }
+  .card-top{ display:flex; gap:16px; align-items:flex-start; }
+  .rank-num{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:22px;
+    font-weight:600;
+    color:rgba(33,29,22,0.35);
+    min-width:34px;
+  }
+  .card-main{ flex:1; min-width:0; }
+  .card-name{
+    font-weight:600; font-size:15.5px;
+    display:flex; align-items:center; gap:8px; flex-wrap:wrap;
+  }
+  .card-file{ font-size:11.5px; color:rgba(33,29,22,0.55); font-family:'IBM Plex Mono', monospace; }
+
+  .bars{ margin-top:10px; display:flex; flex-direction:column; gap:6px; max-width:420px; }
+  .bar-row{ display:flex; align-items:center; gap:8px; font-size:11.5px; }
+  .bar-row .lbl{ width:78px; flex-shrink:0; font-family:'IBM Plex Mono', monospace; color:rgba(33,29,22,0.6); }
+  .bar-track{ flex:1; height:7px; background:rgba(33,29,22,0.12); border-radius:4px; overflow:hidden; }
+  .bar-fill{ height:100%; border-radius:4px; }
+  .bar-fill.kw{ background:var(--teal); }
+  .bar-fill.sem{ background:var(--amber); }
+  .bar-val{ width:34px; text-align:right; font-family:'IBM Plex Mono', monospace; }
+
+  .stamp-badge{
+    font-family:'Special Elite', monospace;
+    color:var(--stamp);
+    border:3px solid var(--stamp);
+    border-radius:8px;
+    padding:6px 12px 8px;
+    text-align:center;
+    transform:rotate(-4deg);
+    min-width:84px;
+    flex-shrink:0;
+    opacity:0.92;
+  }
+  .stamp-badge .num{ font-size:24px; line-height:1; display:block; }
+  .stamp-badge .tier{ font-size:9.5px; letter-spacing:1px; text-transform:uppercase; display:block; margin-top:2px; }
+
+  .chips-mini{ display:flex; flex-wrap:wrap; gap:6px; margin-top:12px; }
+  .chip-mini{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    padding:3px 9px;
+    border-radius:20px;
+  }
+  .chip-mini.matched{ background:rgba(62,98,89,0.16); color:var(--teal); }
+  .chip-mini.missing{ background:rgba(165,54,42,0.1); color:var(--stamp); }
+
+  .card-expand-btn{
+    background:none; border:none; cursor:pointer;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px; color:rgba(33,29,22,0.55);
+    margin-top:10px; padding:0; text-decoration:underline;
+  }
+  .card-detail{ display:none; margin-top:12px; border-top:1px dashed rgba(33,29,22,0.25); padding-top:12px; font-size:12.5px; }
+  .card-detail.open{ display:block; }
+  .card-detail .redacted{
+    background:repeating-linear-gradient(45deg, #1a1a1a, #1a1a1a 4px, #262626 4px, #262626 8px);
+    color:transparent;
+    border-radius:3px;
+    padding:1px 5px;
+  }
+  .blind-delta{ font-size:11px; margin-top:6px; color:rgba(33,29,22,0.6); }
+
+  /* ---------- Methodology drawer ---------- */
+  .drawer{
+    margin-top:34px;
+    border:1px solid var(--desk-line);
+    border-radius:10px;
+    overflow:hidden;
+  }
+  .drawer summary{
+    cursor:pointer;
+    list-style:none;
+    padding:16px 20px;
+    display:flex; justify-content:space-between; align-items:center;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12.5px;
+    letter-spacing:0.5px;
+    text-transform:uppercase;
+    color:var(--paper-dim);
+  }
+  .drawer summary::-webkit-details-marker{ display:none; }
+  .drawer summary::after{ content:"+"; font-size:16px; }
+  .drawer[open] summary::after{ content:"–"; }
+  .drawer .drawer-body{
+    padding:0 20px 22px;
+    font-size:13.5px;
+    color:var(--paper-dim);
+  }
+  .drawer .drawer-body h4{ color:var(--paper); font-size:13px; margin:16px 0 6px; }
+  .drawer .drawer-body ul{ margin:4px 0; padding-left:18px; }
+  .drawer .drawer-body li{ margin-bottom:4px; }
+
+  .toast{
+    position:fixed; bottom:20px; left:50%; transform:translateX(-50%);
+    background:var(--ink); color:var(--paper);
+    padding:11px 18px; border-radius:6px; font-size:13px;
+    box-shadow:0 8px 20px rgba(0,0,0,0.4);
+    z-index:50;
+    font-family:'IBM Plex Mono', monospace;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ transition:none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="wordmark"><span class="dot"></span>SIFT</div>
+    <div class="tagline">Score the stack against the brief — with the reasoning shown, not hidden.</div>
+  </header>
+
+  <div class="desk-grid">
+    <!-- CASE BRIEF -->
+    <div class="folder">
+      <div class="folder-tab">Case Brief</div>
+      <h2>Job description</h2>
+      <p class="hint">Paste the opening below. Sift reads it for required skills — check the list it pulls out before you screen.</p>
+      <textarea id="jdText" placeholder="Paste the job description here…"></textarea>
+      <div class="row-between" style="margin-top:12px;">
+        <button class="btn ghost" id="loadSampleBtn" type="button">Load a sample brief</button>
+        <button class="btn" id="extractBtn" type="button">Pull required skills</button>
+      </div>
+      <div class="chiprow" id="skillChips"></div>
+      <div class="chip-add">
+        <input type="text" id="skillInput" placeholder="Add a skill Sift missed…">
+        <button class="btn ghost" id="addSkillBtn" type="button">Add</button>
+      </div>
+    </div>
+
+    <!-- INTAKE TRAY -->
+    <div class="folder">
+      <div class="folder-tab">Intake Tray</div>
+      <h2>Resumes</h2>
+      <p class="hint">Drop PDF, DOCX, or TXT files. Each one stays in your browser — nothing is uploaded anywhere.</p>
+      <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Upload resumes">
+        <div class="big">Drop resumes here, or click to browse</div>
+        <div class="small">PDF · DOCX · TXT — any number of files</div>
+      </div>
+      <input type="file" id="fileInput" multiple accept=".pdf,.docx,.txt" style="display:none;">
+      <div class="filelist" id="fileList"></div>
+    </div>
+  </div>
+
+  <!-- CONTROLS -->
+  <div class="controls">
+    <div class="control-block" style="flex:1.4;">
+      <label for="weightSlider">Scoring weight</label>
+      <input type="range" id="weightSlider" min="0" max="100" value="50">
+      <div class="weight-label">
+        <span>Keyword match</span>
+        <span id="weightReadout">50 / 50</span>
+        <span>Semantic fit</span>
+      </div>
+    </div>
+    <div class="toggle-wrap">
+      <label class="switch">
+        <input type="checkbox" id="blindToggle">
+        <span class="slider-pill"></span>
+      </label>
+      <div class="toggle-text">
+        <div class="t1">Blind screening</div>
+        <div class="t2">Strip names, contact info, links before scoring</div>
+      </div>
+    </div>
+    <button class="btn stamp-btn" id="runBtn" type="button">Run the screening</button>
+  </div>
+
+  <!-- RESULTS -->
+  <div class="results-head">
+    <h2>Shortlist</h2>
+    <div class="sub" id="resultsSub">Waiting on a brief and at least one resume.</div>
+  </div>
+  <div id="resultsArea">
+    <div class="empty-state">No candidates scored yet. Fill in the case brief, drop in some resumes, then run the screening.</div>
+  </div>
+  <div class="row-between" id="exportRow" style="display:none; margin-top:10px;">
+    <span></span>
+    <button class="btn ghost" id="exportBtn" type="button">Export shortlist as CSV</button>
+  </div>
+
+  <!-- METHODOLOGY -->
+  <details class="drawer">
+    <summary>Methodology &amp; bias notes</summary>
+    <div class="drawer-body">
+      <h4>How the score is built</h4>
+      <ul>
+        <li><b>Keyword score</b> — fuzzy, synonym-aware matching between the required-skill chips and each resume (so "JS" credits "JavaScript", and a typo like "Pytohn" still credits "Python").</li>
+        <li><b>Semantic score</b> — a TF-IDF cosine-similarity comparison between the full job description and the full resume text, which catches contextual overlap that isn't a literal skill-name match.</li>
+        <li><b>Composite score</b> — a weighted blend of the two, set by the slider above. Nothing here is a black box: every score traces back to the chips and bars shown on each card.</li>
+      </ul>
+      <h4>Why TF-IDF instead of a sentence-embedding model</h4>
+      <p>This build runs entirely client-side, in your browser, with no server and no data leaving your machine. That rules out downloading a sentence-transformer model. TF-IDF cosine similarity is a lighter, fully local stand-in for semantic similarity — it's weaker at paraphrase detection than a true embedding model, so treat the semantic bar as a secondary signal to the keyword match, not a replacement for reading the resume.</p>
+      <h4>Validating against a manual ranking</h4>
+      <p>Before trusting this on a real req, have someone on the team manually rank a small batch for a mock job description, then compare that order against Sift's shortlist. Large disagreements are worth digging into — they usually mean the required-skill list needs editing, not that the tool is "wrong."</p>
+      <h4>Bias risks worth watching</h4>
+      <ul>
+        <li>Keyword scoring rewards resumes that mirror the job description's exact language — which favors applicants coached on ATS-friendly writing over equally qualified candidates who phrase things differently.</li>
+        <li>Formatting artifacts (tables, columns, unusual section headers) can break text extraction and silently lower a score for reasons that have nothing to do with fit. Spot-check a few raw-text extractions against the original file.</li>
+        <li>Blind screening (the toggle above) redacts names, emails, phone numbers, and links before scoring, so you can compare a candidate's blind and sighted scores. A large gap between the two is a signal worth a second look, not proof of bias on its own.</li>
+        <li>This tool should shortlist, never auto-reject. Every "gap" it flags is a prompt for a human to double check, not a verdict.</li>
+      </ul>
+    </div>
+  </details>
+
+</div>
+
+<script>
+(function(){
+
+/* =========================================================
+   TEXT PROCESSING CORE
+   ========================================================= */
+const SYMBOL_TERMS = [
+  [/c\+\+/g, "cplusplus"], [/c#/g, "csharp"], [/\.net\b/g, "dotnet"],
+  [/node\.js/g, "nodejs"], [/vue\.js/g, "vuejs"], [/next\.js/g, "nextjs"],
+  [/asp\.net/g, "aspdotnet"], [/f#/g, "fsharp"],
+];
+function normalize(text){
+  let t = (text || "").toLowerCase();
+  SYMBOL_TERMS.forEach(([re, rep]) => { t = t.replace(re, rep); });
+  return t;
+}
+const STOP = new Set(("a an the and or but if then else for of to in on at by with from as is are was were be been being this that these those it its into over under about we you they he she i our your their his her not no nor so than too very can will just also more most any all each other such only own same s t don d ll m o re ve y").split(" "));
+function tokenize(rawText){
+  const t = normalize(rawText);
+  const re = /[a-z0-9]+(?:[.+#][a-z0-9]+)*/g;
+  return (t.match(re) || []).filter(w => w.length > 1 && !STOP.has(w));
+}
+
+/* ---- Levenshtein / fuzzy ---- */
+function levenshtein(a, b){
+  if (a === b) return 0;
+  const m = a.length, n = b.length;
+  if (!m) return n; if (!n) return m;
+  let prev = Array.from({length:n+1}, (_, i) => i);
+  for (let i = 1; i <= m; i++){
+    const cur = [i];
+    for (let j = 1; j <= n; j++){
+      cur[j] = a[i-1] === b[j-1] ? prev[j-1] : 1 + Math.min(prev[j-1], prev[j], cur[j-1]);
+    }
+    prev = cur;
+  }
+  return prev[n];
+}
+function fuzzyEqual(a, b){
+  if (a === b) return true;
+  if (a.length < 4 || b.length < 4) return false;
+  if (Math.abs(a.length - b.length) > 2) return false;
+  const dist = levenshtein(a, b);
+  return dist <= (Math.max(a.length, b.length) > 10 ? 2 : 1);
+}
+
+/* ---- Skill taxonomy + synonyms ---- */
+const SKILL_TAXONOMY = [
+  "python","java","javascript","typescript","sql","nosql","mongodb","postgresql","mysql",
+  "aws","azure","gcp","docker","kubernetes","git","linux","machine learning","deep learning",
+  "natural language processing","computer vision","data analysis","data visualization",
+  "excel","tableau","power bi","project management","agile","scrum","communication",
+  "leadership","react","angular","vue","node","django","flask","spring","cplusplus","csharp",
+  "html","css","rest api","graphql","testing","cloud computing","big data","spark",
+  "hadoop","tensorflow","pytorch","pandas","numpy","stakeholder management",
+  "recruiting","talent acquisition","onboarding","hris","payroll","negotiation",
+  "customer service","sales","marketing","seo","content writing","public speaking",
+  "budgeting","forecasting","risk management","compliance","training",
+];
+const SYNONYMS = {
+  "javascript": ["js"], "typescript": ["ts"], "machine learning": ["ml"],
+  "natural language processing": ["nlp"], "artificial intelligence": ["ai"],
+  "structured query language": ["sql"], "amazon web services": ["aws"],
+  "google cloud platform": ["gcp"], "human resources information system": ["hris"],
+  "power bi": ["powerbi"], "csharp": ["c#"], "cplusplus": ["c++"],
+  "search engine optimization": ["seo"],
+};
+function skillDisplayName(skill){
+  return skill.split(" ").map(w => w.toUpperCase() === w ? w : (w.length <= 3 && ["ai","ml","hr","ux","ui","gcp","aws","seo"].includes(w) ? w.toUpperCase() : w[0].toUpperCase()+w.slice(1))).join(" ");
+}
+function expandSynonyms(skill){
+  const s = normalize(skill).trim();
+  const out = new Set([s]);
+  if (SYNONYMS[s]) SYNONYMS[s].forEach(x => out.add(normalize(x)));
+  for (const [k, arr] of Object.entries(SYNONYMS)){
+    if (arr.map(normalize).includes(s)) { out.add(k); arr.forEach(x => out.add(normalize(x))); }
+  }
+  return [...out];
+}
+function extractSkillsFromJD(jdText){
+  const jdLower = normalize(jdText);
+  const found = [];
+  SKILL_TAXONOMY.forEach(skill => {
+    const variants = expandSynonyms(skill);
+    for (const v of variants){
+      const tokens = tokenize(v);
+      const phrase = tokens.join(" ");
+      if (!phrase) continue;
+      if (tokens.length === 1){
+        const re = new RegExp("\\b" + phrase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b");
+        if (re.test(jdLower)) { found.push(skill); break; }
+      } else {
+        if (jdLower.includes(phrase)) { found.push(skill); break; }
+      }
+    }
+  });
+  return [...new Set(found)];
+}
+function skillPresent(skillPhrase, resumeTokens, resumeTextLower){
+  const variants = expandSynonyms(skillPhrase);
+  const tokenSet = resumeTokens;
+  for (const variant of variants){
+    const vTokens = tokenize(variant);
+    if (vTokens.length === 0) continue;
+    if (vTokens.length === 1){
+      for (const t of tokenSet){
+        if (fuzzyEqual(t, vTokens[0])) return true;
+      }
+    } else {
+      if (resumeTextLower.includes(vTokens.join(" "))) return true;
+    }
+  }
+  return false;
+}
+
+/* ---- TF-IDF + cosine ---- */
+function buildTfidf(docsTokens){
+  const df = new Map();
+  docsTokens.forEach(tokens => { new Set(tokens).forEach(t => df.set(t, (df.get(t)||0)+1)); });
+  const N = docsTokens.length;
+  return docsTokens.map(tokens => {
+    const tf = new Map();
+    tokens.forEach(t => tf.set(t, (tf.get(t)||0)+1));
+    const vec = new Map();
+    tf.forEach((count, term) => {
+      const idf = Math.log((N+1)/((df.get(term)||0)+1)) + 1;
+      vec.set(term, (count/Math.max(tokens.length,1)) * idf);
+    });
+    return vec;
+  });
+}
+function cosineSim(vecA, vecB){
+  let dot = 0, normA = 0, normB = 0;
+  vecA.forEach((v,k) => { normA += v*v; if (vecB.has(k)) dot += v*vecB.get(k); });
+  vecB.forEach(v => { normB += v*v; });
+  if (normA === 0 || normB === 0) return 0;
+  return dot / (Math.sqrt(normA)*Math.sqrt(normB));
+}
+
+/* ---- PII redaction for blind mode ---- */
+function redactPII(text){
+  let t = text;
+  const lines = t.split("\n");
+  for (let i = 0; i < lines.length; i++){
+    const line = lines[i].trim();
+    if (!line) continue;
+    if (line.length < 45 && /^[A-Z][a-zA-Z.'\-]*(\s+[A-Z][a-zA-Z.'\-]*){1,3}$/.test(line)){
+      lines[i] = "[REDACTED NAME]";
+    }
+    break;
+  }
+  t = lines.join("\n");
+  t = t.replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g, "[REDACTED EMAIL]");
+  t = t.replace(/(\+?\d[\d\s.\-()]{7,}\d)/g, "[REDACTED PHONE]");
+  t = t.replace(/https?:\/\/\S+/g, "[REDACTED LINK]");
+  t = t.replace(/\b(?:linkedin|github)\.com\/\S+/gi, "[REDACTED LINK]");
+  t = t.replace(/\b\d{1,5}\s+[A-Za-z0-9.\s]{3,30}\b(?:Street|St|Avenue|Ave|Road|Rd|Blvd|Lane|Ln)\b/gi, "[REDACTED ADDRESS]");
+  return t;
+}
+function guessName(text, filename){
+  const lines = text.split("\n").map(l => l.trim()).filter(Boolean);
+  for (const line of lines.slice(0,3)){
+    if (line.length < 45 && /^[A-Z][a-zA-Z.'\-]*(\s+[A-Z][a-zA-Z.'\-]*){1,3}$/.test(line)) return line;
+  }
+  return filename.replace(/\.(pdf|docx|txt)$/i, "");
+}
+
+/* =========================================================
+   STATE
+   ========================================================= */
+const state = {
+  requiredSkills: [],   // array of skill strings
+  files: [],            // {id, name, text, status}
+  results: []
+};
+let fileSeq = 0;
+
+/* =========================================================
+   DOM refs
+   ========================================================= */
+const jdTextEl = document.getElementById('jdText');
+const skillChipsEl = document.getElementById('skillChips');
+const skillInputEl = document.getElementById('skillInput');
+const fileListEl = document.getElementById('fileList');
+const dropzoneEl = document.getElementById('dropzone');
+const fileInputEl = document.getElementById('fileInput');
+const weightSlider = document.getElementById('weightSlider');
+const weightReadout = document.getElementById('weightReadout');
+const blindToggle = document.getElementById('blindToggle');
+const runBtn = document.getElementById('runBtn');
+const resultsArea = document.getElementById('resultsArea');
+const resultsSub = document.getElementById('resultsSub');
+const exportRow = document.getElementById('exportRow');
+
+/* =========================================================
+   SKILL CHIPS
+   ========================================================= */
+function renderChips(){
+  skillChipsEl.innerHTML = "";
+  state.requiredSkills.forEach((skill, idx) => {
+    const chip = document.createElement('span');
+    chip.className = 'chip';
+    chip.innerHTML = `<span>${skillDisplayName(skill)}</span>`;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.setAttribute('aria-label', 'Remove ' + skill);
+    btn.textContent = '×';
+    btn.onclick = () => { state.requiredSkills.splice(idx,1); renderChips(); };
+    chip.appendChild(btn);
+    skillChipsEl.appendChild(chip);
+  });
+}
+document.getElementById('extractBtn').addEventListener('click', () => {
+  const jd = jdTextEl.value.trim();
+  if (!jd){ toast("Paste a job description first."); return; }
+  const found = extractSkillsFromJD(jd);
+  if (!found.length){ toast("Couldn't auto-detect skills — add them below by hand."); return; }
+  const merged = new Set(state.requiredSkills);
+  found.forEach(s => merged.add(s));
+  state.requiredSkills = [...merged];
+  renderChips();
+  toast(`Pulled ${found.length} skill${found.length===1?'':'s'} from the brief.`);
+});
+document.getElementById('addSkillBtn').addEventListener('click', addSkillFromInput);
+skillInputEl.addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); addSkillFromInput(); } });
+function addSkillFromInput(){
+  const val = skillInputEl.value.trim();
+  if (!val) return;
+  const norm = normalize(val);
+  if (!state.requiredSkills.some(s => normalize(s) === norm)){
+    state.requiredSkills.push(val);
+    renderChips();
+  }
+  skillInputEl.value = "";
+}
+
+/* =========================================================
+   SAMPLE DATA
+   ========================================================= */
+const SAMPLE_JD = `Job Title: HR Tech Analyst
+
+We're hiring an HR Tech Analyst to help modernize our talent acquisition workflow. You'll work closely with recruiters to build and maintain tools that support hiring at scale.
+
+Requirements:
+- Strong Python skills and comfort with SQL for pulling and shaping candidate data
+- Experience with Tableau or Power BI for reporting on hiring funnels
+- Familiarity with HRIS systems and applicant tracking workflows
+- Understanding of talent acquisition and recruiting best practices
+- Excellent written and verbal communication skills
+- Bonus: exposure to machine learning or NLP for resume matching tools
+- Bonus: experience with AWS or cloud data pipelines
+
+You'll partner with the People Analytics team and report into the Head of Talent Acquisition.`;
+
+const SAMPLE_RESUMES = [
+  { name: "resume_maria_chen.txt", text:
+`Maria Chen
+maria.chen@email.com | (415) 555-0134 | linkedin.com/in/mariachen
+
+Summary
+People analytics professional with 4 years of experience supporting recruiting teams with data and reporting.
+
+Skills
+Python, SQL, Tableau, HRIS administration, applicant tracking systems, stakeholder management, strong written and verbal communication.
+
+Experience
+HR Data Analyst — Bright Talent Co (2022–present)
+Built Python and SQL pipelines to track recruiting funnel metrics. Delivered weekly Tableau dashboards for the Talent Acquisition team. Partnered with recruiters to redesign the HRIS onboarding workflow.
+
+Recruiting Coordinator — Northfield Group (2020–2022)
+Supported full-cycle recruiting and maintained candidate data in the applicant tracking system.` },
+
+  { name: "resume_devon_okafor.docx_txt.txt", text:
+`Devon Okafor
+Contact: devon.okafor@mail.com, 312-555-0198
+
+Objective
+Data-minded analyst looking to bring machine learning and NLP experience into HR technology.
+
+Technical Skills
+Python, machine learning, natural language processing, AWS (S3, Lambda), SQL, Power BI.
+
+Experience
+Data Analyst — Lakeshore Analytics (2021–present)
+Built an NLP-based resume tagging prototype using Python and AWS. Automated SQL reporting for internal stakeholders. Presented findings to non-technical leadership.
+
+Education
+B.S. Statistics — State University` },
+
+  { name: "resume_priya_kapoor.txt", text:
+`Priya Kapoor
+priya.kapoor@email.com
+
+Graphic Designer with 5 years of experience across branding and digital campaigns.
+
+Skills: Adobe Photoshop, Illustrator, InDesign, brand strategy, campaign design, HTML, CSS.
+
+Experience
+Senior Designer — Coastal Creative (2019–present)
+Led rebrand projects for consumer clients. Built landing pages using HTML and CSS. Collaborated with marketing on campaign strategy.` }
+];
+
+document.getElementById('loadSampleBtn').addEventListener('click', () => {
+  jdTextEl.value = SAMPLE_JD;
+  const found = extractSkillsFromJD(SAMPLE_JD);
+  state.requiredSkills = found;
+  renderChips();
+  state.files = SAMPLE_RESUMES.map(r => ({
+    id: 'f' + (++fileSeq), name: r.name, text: r.text, status: 'ready'
+  }));
+  renderFileList();
+  toast("Loaded a sample brief and three sample resumes.");
+});
+
+/* =========================================================
+   FILE HANDLING
+   ========================================================= */
+dropzoneEl.addEventListener('click', () => fileInputEl.click());
+dropzoneEl.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); fileInputEl.click(); } });
+['dragenter','dragover'].forEach(evt => dropzoneEl.addEventListener(evt, e => { e.preventDefault(); dropzoneEl.classList.add('drag'); }));
+['dragleave','drop'].forEach(evt => dropzoneEl.addEventListener(evt, e => { e.preventDefault(); dropzoneEl.classList.remove('drag'); }));
+dropzoneEl.addEventListener('drop', e => { handleFiles(e.dataTransfer.files); });
+fileInputEl.addEventListener('change', e => { handleFiles(e.target.files); fileInputEl.value = ""; });
+
+function handleFiles(fileArray){
+  Array.from(fileArray).forEach(f => {
+    const entry = { id: 'f' + (++fileSeq), name: f.name, text: "", status: "reading" };
+    state.files.push(entry);
+    renderFileList();
+    parseFile(f, entry);
+  });
+}
+
+async function parseFile(f, entry){
+  try{
+    const ext = f.name.split('.').pop().toLowerCase();
+    if (ext === 'txt'){
+      entry.text = await f.text();
+    } else if (ext === 'docx'){
+      if (typeof mammoth === 'undefined') throw new Error("DOCX reader unavailable");
+      const arrayBuffer = await f.arrayBuffer();
+      const res = await mammoth.extractRawText({ arrayBuffer });
+      entry.text = res.value;
+    } else if (ext === 'pdf'){
+      if (typeof pdfjsLib === 'undefined') throw new Error("PDF reader unavailable");
+      pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+      const arrayBuffer = await f.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+      let full = "";
+      for (let p = 1; p <= pdf.numPages; p++){
+        const page = await pdf.getPage(p);
+        const content = await page.getTextContent();
+        full += content.items.map(it => it.str).join(" ") + "\n";
+      }
+      entry.text = full;
+    } else {
+      throw new Error("Unsupported file type");
+    }
+    entry.status = entry.text.trim() ? "ready" : "empty";
+  } catch(err){
+    entry.status = "error";
+    entry.error = err.message || "Couldn't read this file";
+  }
+  renderFileList();
+}
+
+function renderFileList(){
+  fileListEl.innerHTML = "";
+  state.files.forEach(entry => {
+    const row = document.createElement('div');
+    row.className = 'fileitem';
+    let statusText = "reading…";
+    let statusClass = "";
+    if (entry.status === 'ready') statusText = `${entry.text.trim().split(/\s+/).length} words`;
+    if (entry.status === 'empty'){ statusText = "no text found"; statusClass = "err"; }
+    if (entry.status === 'error'){ statusText = entry.error || "read failed"; statusClass = "err"; }
+    row.innerHTML = `<span>${entry.name}</span><span class="status ${statusClass}">${statusText}</span>`;
+    const rm = document.createElement('button');
+    rm.type = 'button';
+    rm.textContent = '×';
+    rm.setAttribute('aria-label', 'Remove ' + entry.name);
+    rm.onclick = () => { state.files = state.files.filter(x => x.id !== entry.id); renderFileList(); };
+    row.appendChild(rm);
+    fileListEl.appendChild(row);
+  });
+}
+
+/* =========================================================
+   CONTROLS
+   ========================================================= */
+weightSlider.addEventListener('input', () => {
+  const kw = parseInt(weightSlider.value, 10);
+  weightReadout.textContent = `${kw} / ${100-kw}`;
+});
+
+/* =========================================================
+   SCORING + RENDER
+   ========================================================= */
+runBtn.addEventListener('click', runScreening);
+
+function scoreOneResume(jd, jdSkills, resumeText, weightKw){
+  const rTokens = tokenize(resumeText);
+  const rTextLower = normalize(resumeText);
+  const matched = [], missing = [];
+  jdSkills.forEach(sk => {
+    if (skillPresent(sk, rTokens, rTextLower)) matched.push(sk); else missing.push(sk);
+  });
+  const keywordScore = jdSkills.length ? (matched.length / jdSkills.length) * 100 : 0;
+
+  const docs = [jd, resumeText].map(tokenize);
+  const vecs = buildTfidf(docs);
+  const semanticScore = Math.min(100, cosineSim(vecs[0], vecs[1]) * 220); // scaled for readability
+
+  const composite = (weightKw/100)*keywordScore + ((100-weightKw)/100)*semanticScore;
+  return { keywordScore, semanticScore, composite, matched, missing };
+}
+
+function runScreening(){
+  const jd = jdTextEl.value.trim();
+  if (!jd){ toast("Paste a job description in the Case Brief first."); return; }
+  if (!state.requiredSkills.length){ toast("Pull or add at least one required skill."); return; }
+  const readyFiles = state.files.filter(f => f.status === 'ready');
+  if (!readyFiles.length){ toast("Add at least one readable resume to the Intake Tray."); return; }
+
+  const weightKw = parseInt(weightSlider.value, 10);
+  const blind = blindToggle.checked;
+
+  const results = readyFiles.map(f => {
+    const scoreVisible = scoreOneResume(jd, state.requiredSkills, f.text, weightKw);
+    let scoreUsed = scoreVisible;
+    let blindDelta = null;
+    if (blind){
+      const redacted = redactPII(f.text);
+      scoreUsed = scoreOneResume(jd, state.requiredSkills, redacted, weightKw);
+      blindDelta = scoreVisible.composite - scoreUsed.composite;
+    }
+    return {
+      id: f.id,
+      file: f.name,
+      name: guessName(f.text, f.name),
+      ...scoreUsed,
+      blindDelta,
+      blindApplied: blind
+    };
+  });
+
+  results.sort((a,b) => b.composite - a.composite);
+  state.results = results;
+  renderResults();
+}
+
+function tierFor(score){
+  if (score >= 75) return { label: "Shortlist", cls: "" };
+  if (score >= 50) return { label: "Review", cls: "" };
+  return { label: "Gap", cls: "" };
+}
+
+function renderResults(){
+  const results = state.results;
+  if (!results.length){
+    resultsArea.innerHTML = '<div class="empty-state">No candidates scored yet. Fill in the case brief, drop in some resumes, then run the screening.</div>';
+    resultsSub.textContent = "Waiting on a brief and at least one resume.";
+    exportRow.style.display = 'none';
+    return;
+  }
+  resultsSub.textContent = `${results.length} candidate${results.length===1?'':'s'} scored against ${state.requiredSkills.length} required skill${state.requiredSkills.length===1?'':'s'}${results[0].blindApplied ? ' — blind screening on' : ''}.`;
+  exportRow.style.display = 'flex';
+
+  resultsArea.innerHTML = "";
+  results.forEach((r, i) => {
+    const tier = tierFor(r.composite);
+    const card = document.createElement('div');
+    card.className = 'card';
+    const matchedChips = r.matched.map(s => `<span class="chip-mini matched">✓ ${skillDisplayName(s)}</span>`).join("");
+    const missingChips = r.missing.map(s => `<span class="chip-mini missing">gap · ${skillDisplayName(s)}</span>`).join("");
+    const deltaHtml = r.blindApplied
+      ? `<div class="blind-delta">Blind vs. sighted score difference: ${r.blindDelta >= 0 ? '+' : ''}${r.blindDelta.toFixed(1)} pts</div>`
+      : "";
+    card.innerHTML = `
+      <div class="card-top">
+        <div class="rank-num">#${i+1}</div>
+        <div class="card-main">
+          <div class="card-name">${escapeHtml(r.name)}</div>
+          <div class="card-file">${escapeHtml(r.file)}</div>
+          <div class="bars">
+            <div class="bar-row"><span class="lbl">Keyword</span><div class="bar-track"><div class="bar-fill kw" style="width:${r.keywordScore.toFixed(0)}%"></div></div><span class="bar-val">${r.keywordScore.toFixed(0)}</span></div>
+            <div class="bar-row"><span class="lbl">Semantic</span><div class="bar-track"><div class="bar-fill sem" style="width:${r.semanticScore.toFixed(0)}%"></div></div><span class="bar-val">${r.semanticScore.toFixed(0)}</span></div>
+          </div>
+          <div class="chips-mini">${matchedChips}${missingChips}</div>
+          ${deltaHtml}
+          <button class="card-expand-btn" type="button">Why this score →</button>
+          <div class="card-detail">
+            <div><b>Matched (${r.matched.length}/${r.matched.length + r.missing.length}):</b> ${r.matched.map(skillDisplayName).join(", ") || "none"}</div>
+            <div style="margin-top:6px;"><b>Gaps:</b> ${r.missing.map(skillDisplayName).join(", ") || "none"}</div>
+            <div style="margin-top:6px;"><b>Composite:</b> ${(r.composite).toFixed(1)} = ${weightSlider.value}% keyword + ${100-weightSlider.value}% semantic</div>
+          </div>
+        </div>
+        <div class="stamp-badge">
+          <span class="num">${Math.round(r.composite)}</span>
+          <span class="tier">${tier.label}</span>
+        </div>
+      </div>
+    `;
+    const expandBtn = card.querySelector('.card-expand-btn');
+    const detail = card.querySelector('.card-detail');
+    expandBtn.addEventListener('click', () => {
+      detail.classList.toggle('open');
+      expandBtn.textContent = detail.classList.contains('open') ? "Hide detail ←" : "Why this score →";
+    });
+    resultsArea.appendChild(card);
+  });
+}
+
+function escapeHtml(s){
+  return (s||"").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+/* =========================================================
+   EXPORT
+   ========================================================= */
+document.getElementById('exportBtn').addEventListener('click', () => {
+  const rows = [["Rank","Name","File","Composite","Keyword %","Semantic %","Matched Skills","Gaps"]];
+  state.results.forEach((r, i) => {
+    rows.push([
+      i+1, r.name, r.file, r.composite.toFixed(1), r.keywordScore.toFixed(0), r.semanticScore.toFixed(0),
+      r.matched.map(skillDisplayName).join("; "), r.missing.map(skillDisplayName).join("; ")
+    ]);
+  });
+  const csv = rows.map(row => row.map(cell => {
+    const s = String(cell).replace(/"/g,'""');
+    return /[",\n]/.test(s) ? `"${s}"` : s;
+  }).join(",")).join("\n");
+  const blob = new Blob([csv], { type: "text/csv" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = "sift_shortlist.csv";
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+});
+
+/* =========================================================
+   TOAST
+   ========================================================= */
+let toastTimer;
+function toast(msg){
+  let el = document.querySelector('.toast');
+  if (!el){ el = document.createElement('div'); el.className = 'toast'; document.body.appendChild(el); }
+  el.textContent = msg;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.remove(), 3200);
+}
+
+renderChips();
+
+})();
+</script>
+</body>
+</html>

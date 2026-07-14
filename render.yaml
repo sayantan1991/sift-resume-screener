@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: sift-resume-screener
+    runtime: static
+    buildCommand: ""
+    staticPublishPath: .
